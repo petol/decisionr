@@ -93,6 +93,12 @@ HTML = """<!DOCTYPE html>
   .badge.yes { background: #064e3b; color: var(--yes); }
   .badge.no  { background: #450a0a; color: var(--no); }
 
+  /* Bias badges (research phase) — distinct from vote badges */
+  .bias-badge { font-size: 11px; padding: 2px 7px; border-radius: 20px; font-weight: 600; margin-left: 8px; }
+  .bias-badge.yes     { background: #1a3a2a; color: #6ee7b7; border: 1px solid #065f46; }
+  .bias-badge.no      { background: #3a1a1a; color: #fca5a5; border: 1px solid #7f1d1d; }
+  .bias-badge.neutral { background: #1e2235; color: #a5b4fc; border: 1px solid #3730a3; }
+
   /* Main */
   #main { flex: 1; overflow-y: auto; padding: 32px 40px; }
   #empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: 16px; }
@@ -220,7 +226,7 @@ HTML = """<!DOCTYPE html>
         <summary>
           ${esc(r.agent_id)}
           <span class="research-model">${esc(r.model)}</span>
-          <span class="badge ${r.bias || 'neutral'}" style="margin-left:8px">${(r.bias || 'neutral').toUpperCase()}</span>
+          <span class="bias-badge ${r.bias || 'neutral'}">${(r.bias || 'neutral').toUpperCase()}</span>
         </summary>
         <div class="research-decision">${esc(r.suggested_decision)}</div>
         <div class="research-rationale">${esc(r.rationale)}</div>
