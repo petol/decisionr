@@ -1,6 +1,6 @@
 # decisionr
 
-A LangGraph multi-agent decision system. Drop a question in a file, get a reasoned decision backed by independent research and a vote.
+A LangGraph multi-agent decision system. Drop a question in a file, get a reasoned decision backed by independent research and a vote. 100% made by Claude Coe. 
 
 ## How it works
 
