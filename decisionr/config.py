@@ -2,6 +2,9 @@ import os
 
 REQUESTY_BASE_URL = "https://router.requesty.ai/v1"
 REQUESTY_API_KEY = os.environ.get("REQUESTY_API_KEY", "")
+
+# Local Ollama — override via env if running on a non-default host/port
+OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/v1")
 TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "")
 
 # Three distinct models — one per research/vote agent

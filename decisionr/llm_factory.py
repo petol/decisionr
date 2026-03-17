@@ -1,9 +1,18 @@
 from langchain_openai import ChatOpenAI
 
-from decisionr.config import REQUESTY_BASE_URL, REQUESTY_API_KEY
+from decisionr.config import REQUESTY_BASE_URL, REQUESTY_API_KEY, OLLAMA_BASE_URL
 
 
 def make_llm(model: str, temperature: float = 0.3) -> ChatOpenAI:
+    # Local Ollama: use "ollama/model-name" — routes to local endpoint, no key needed
+    if model.startswith("ollama/"):
+        return ChatOpenAI(
+            model=model.removeprefix("ollama/"),
+            base_url=OLLAMA_BASE_URL,
+            api_key="ollama",  # Ollama ignores the key but the client requires a value
+            temperature=temperature,
+        )
+
     kwargs: dict = dict(
         model=model,
         base_url=REQUESTY_BASE_URL,
