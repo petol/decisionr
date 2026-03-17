@@ -4,17 +4,17 @@ A LangGraph multi-agent decision system. Drop a question in a file, get a reason
 
 ## How it works
 
-1. **Research phase** — 3 agents using different LLMs research the question independently via web search, each producing a suggested decision and rationale
+1. **Research phase** — 3 agents research the question independently via web search, each with a configurable bias (yes/no/neutral), producing a suggested decision and rationale
 2. **Synthesis** — a fourth agent reads all three outputs and produces a synthesized decision and rationale
 3. **Vote** — the same 3 agents vote yes/no on the synthesized decision
 4. **Output** — results written to `output/` as JSON and plain text
 
 ```
 START
-  ├── researcher_0 (gpt-5.4)        ─┐
-  ├── researcher_1 (claude-opus-4-6) ┼─→ synthesizer → ├── voter_0 ─┐
-  └── researcher_2 (grok-4)         ─┘                  ├── voter_1 ─┼─→ output
-                                                         └── voter_2 ─┘
+  ├── researcher_0 [yes bias]     ─┐
+  ├── researcher_1 [no bias]      ┼─→ synthesizer → ├── voter_0 ─┐
+  └── researcher_2 [neutral bias] ─┘                 ├── voter_1 ─┼─→ output
+                                                      └── voter_2 ─┘
 ```
 
 ## Setup
@@ -42,7 +42,56 @@ pass show decisionr/env | python -m decisionr.main question.txt
 python -m decisionr.viewer   # → http://localhost:8000
 ```
 
+## Configuration
+
+Edit `decisionr/config.py` to change models, biases, and routing.
+
+### Models
+
+Any model supported by [Requesty](https://requesty.ai) can be used with its `provider/model-name` slug. Prefix with `ollama/` to run a model locally instead.
+
+```python
+AGENT_MODELS = [
+    "openai/gpt-5.4",
+    "anthropic/claude-opus-4-6",
+    "xai/grok-4",
+]
+
+SYNTHESIS_MODEL = "anthropic/claude-opus-4-6"
+```
+
+### Bias
+
+Each researcher can be given a stance that shapes how it frames its research and argumentation:
+
+```python
+AGENT_BIASES = ["yes", "no", "neutral"]  # maps 1:1 to AGENT_MODELS
+```
+
+- `"yes"` — argues for an affirmative answer, seeks supporting evidence
+- `"no"` — argues against, seeks contradicting evidence
+- `"neutral"` — researches objectively and lets the facts guide the conclusion
+
+### Local Ollama
+
+Prefix any model with `ollama/` to route it through a local Ollama instance:
+
+```python
+AGENT_MODELS = [
+    "openai/gpt-5.4",
+    "ollama/qwen3:32b",   # runs locally
+    "xai/grok-4",
+]
+```
+
+Ollama defaults to `http://localhost:11434/v1`. Override via env if needed:
+
+```bash
+OLLAMA_BASE_URL=http://192.168.1.10:11434/v1 python -m decisionr.main
+```
+
 ## Requirements
 
-- [Requesty](https://requesty.ai) API key — routes all LLM calls (gpt-5.4, claude-opus-4-6, grok-4)
+- [Requesty](https://requesty.ai) API key — routes all non-Ollama LLM calls
 - [Tavily](https://tavily.com) API key — web search for research and vote agents
+- [Ollama](https://ollama.com) — optional, for local model inference
