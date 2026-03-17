@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "decisionr"
+version = "0.1.0"
+description = "LangGraph multi-agent decision system"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=0.2.0",
+    "langchain-openai>=0.2.0",
+    "langchain-tavily>=0.1.6",
+    "langchain-core>=0.3.0",
+    "python-dotenv>=1.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+]
+
+[project.scripts]
+decisionr = "decisionr.main:main"
+decisionr-viewer = "decisionr.viewer:run"
+
+[tool.hatch.build.targets.wheel]
+packages = ["decisionr"]

@@ -1,0 +1,10 @@
+.venv/
+*.pyc
+__pycache__/
+*.egg-info/
+dist/
+build/
+.env
+question.txt
+output/*.json
+output/*.txt
