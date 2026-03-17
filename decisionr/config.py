@@ -8,10 +8,15 @@ OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/v1")
 TAVILY_API_KEY = os.environ.get("TAVILY_API_KEY", "")
 
 # Three distinct models — one per research/vote agent
-AGENT_MODELS = [
+'''AGENT_MODELS = [
     "openai/gpt-5.4",
     "anthropic/claude-opus-4-6",
     "xai/grok-4",
+]'''
+AGENT_MODELS = [
+    "ollama/gpt-oss:120b",
+    "ollama/gpt-oss:120b",
+    "ollama/gpt-oss:120b"
 ]
 
 # Model used for synthesis

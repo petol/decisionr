@@ -13,7 +13,7 @@ if not sys.stdin.isatty():
             key, _, value = line.partition("=")
             os.environ.setdefault(key.strip(), value.strip())
 
-from decisionr.config import INPUT_FILE, OUTPUT_DIR
+from decisionr.config import INPUT_FILE, OUTPUT_DIR, AGENT_MODELS
 from decisionr.graph import build_graph
 from decisionr.log import logger
 from decisionr.output import write_output
@@ -38,8 +38,11 @@ def main() -> None:
         "vote_outputs": [],
     }
 
-    logger.info("--- phase 1: research (3 agents in parallel) ---")
-    final_state = graph.invoke(initial_state)
+    ollama_count = sum(1 for m in AGENT_MODELS if m.startswith("ollama/"))
+    concurrency = 1 if ollama_count > 1 else None
+    mode = "sequential" if ollama_count > 1 else "parallel"
+    logger.info("--- phase 1: research (3 agents, %s) ---", mode)
+    final_state = graph.invoke(initial_state, config={"max_concurrency": concurrency})
     logger.info("--- phase 2: voting complete ---")
 
     output_path = write_output(final_state, OUTPUT_DIR)
