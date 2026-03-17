@@ -16,5 +16,10 @@ SYNTHESIS_MODEL = "anthropic/claude-opus-4-6"
 
 AGENT_IDS = ["researcher_0", "researcher_1", "researcher_2"]
 
+# Bias per researcher: "yes", "no", or "neutral"
+# "yes"/"no" — agent argues strongly for that position while still using evidence
+# "neutral"  — agent researches objectively without a predetermined stance
+AGENT_BIASES = ["yes", "no", "neutral"]
+
 INPUT_FILE = "question.txt"
 OUTPUT_DIR = "output"

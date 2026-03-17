@@ -7,24 +7,45 @@ from decisionr.state import ResearchWorkerState, ResearchOutput
 from decisionr.tools import build_search_tool
 
 
-RESEARCH_SYSTEM_PROMPT = """\
-You are an independent research analyst. Given a question, use web search to \
-gather relevant, up-to-date information. After researching, produce:
+_BIAS_INSTRUCTIONS = {
+    "yes": (
+        "You are arguing FOR a 'yes' answer. Use web search to find the strongest "
+        "evidence and arguments that support a positive/affirmative decision. "
+        "Acknowledge counterarguments briefly but focus on building the 'yes' case."
+    ),
+    "no": (
+        "You are arguing FOR a 'no' answer. Use web search to find the strongest "
+        "evidence and arguments that support a negative/against decision. "
+        "Acknowledge counterarguments briefly but focus on building the 'no' case."
+    ),
+    "neutral": (
+        "You are researching objectively without a predetermined stance. "
+        "Use web search to gather balanced evidence on all sides and let the "
+        "facts guide your conclusion."
+    ),
+}
+
+_SYSTEM_BASE = """\
+You are a research analyst. Given a question, use web search to gather \
+relevant, up-to-date information. After researching, produce:
 1. A clear, concise suggested_decision (one sentence)
 2. A detailed rationale explaining your evidence and reasoning
 
-Be thorough but objective. Your research will be compared with two other analysts."""
+Your research will be compared with two other analysts."""
 
 
 def research_node(state: ResearchWorkerState) -> dict:
     """LangGraph node for a single research agent. Returns one ResearchOutput."""
-    logger.info("[%s] research started  (model: %s)", state["agent_id"], state["model"])
+    bias = state.get("bias", "neutral")
+    logger.info("[%s] research started  (model: %s, bias: %s)", state["agent_id"], state["model"], bias)
     llm = make_llm(state["model"], temperature=0.3)
     tool = build_search_tool(max_results=5)
     agent = create_react_agent(llm, tools=[tool])
 
+    system_prompt = f"{_SYSTEM_BASE}\n\nYour stance: {_BIAS_INSTRUCTIONS[bias]}"
+
     prompt = (
-        f"Research the following question and provide your independent analysis:\n\n"
+        f"Research the following question and provide your analysis:\n\n"
         f"QUESTION: {state['question']}\n\n"
         f"After researching, respond in this exact format:\n"
         f"SUGGESTED_DECISION: <your one-sentence decision>\n"
@@ -33,7 +54,7 @@ def research_node(state: ResearchWorkerState) -> dict:
 
     result = agent.invoke({
         "messages": [
-            SystemMessage(content=RESEARCH_SYSTEM_PROMPT),
+            SystemMessage(content=system_prompt),
             HumanMessage(content=prompt),
         ]
     })
@@ -44,6 +65,7 @@ def research_node(state: ResearchWorkerState) -> dict:
     output: ResearchOutput = {
         "agent_id": state["agent_id"],
         "model": state["model"],
+        "bias": bias,
         "suggested_decision": suggested_decision,
         "rationale": rationale,
     }

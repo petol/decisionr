@@ -6,6 +6,7 @@ from typing_extensions import TypedDict
 class ResearchOutput(TypedDict):
     agent_id: str
     model: str
+    bias: str
     suggested_decision: str
     rationale: str
 
@@ -21,6 +22,7 @@ class VoteOutput(TypedDict):
 class ResearchWorkerState(TypedDict):
     agent_id: str
     model: str
+    bias: str
     question: str
 
 

@@ -3,7 +3,7 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.types import RetryPolicy, Send
 
 from decisionr.state import GraphState, ResearchWorkerState, VoteWorkerState
-from decisionr.config import AGENT_IDS, AGENT_MODELS
+from decisionr.config import AGENT_IDS, AGENT_MODELS, AGENT_BIASES
 from decisionr.agents.researcher import research_node
 from decisionr.agents.synthesizer import synthesis_node
 from decisionr.agents.voter import vote_node
@@ -17,10 +17,11 @@ def fan_out_research(state: GraphState) -> list[Send]:
             ResearchWorkerState(
                 agent_id=agent_id,
                 model=model,
+                bias=bias,
                 question=state["question"],
             ),
         )
-        for agent_id, model in zip(AGENT_IDS, AGENT_MODELS)
+        for agent_id, model, bias in zip(AGENT_IDS, AGENT_MODELS, AGENT_BIASES)
     ]
 
 

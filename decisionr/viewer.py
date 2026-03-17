@@ -220,6 +220,7 @@ HTML = """<!DOCTYPE html>
         <summary>
           ${esc(r.agent_id)}
           <span class="research-model">${esc(r.model)}</span>
+          <span class="badge ${r.bias || 'neutral'}" style="margin-left:8px">${(r.bias || 'neutral').toUpperCase()}</span>
         </summary>
         <div class="research-decision">${esc(r.suggested_decision)}</div>
         <div class="research-rationale">${esc(r.rationale)}</div>
