@@ -2,7 +2,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.prebuilt import create_react_agent
 
 from decisionr.llm_factory import make_llm
-from decisionr.log import logger
+from decisionr.log import logger, ToolLoggingHandler
 from decisionr.state import ResearchWorkerState, ResearchOutput
 from decisionr.tools import build_search_tool
 
@@ -52,12 +52,10 @@ def research_node(state: ResearchWorkerState) -> dict:
         f"RATIONALE: <your detailed reasoning with evidence>"
     )
 
-    result = agent.invoke({
-        "messages": [
-            SystemMessage(content=system_prompt),
-            HumanMessage(content=prompt),
-        ]
-    })
+    result = agent.invoke(
+        {"messages": [SystemMessage(content=system_prompt), HumanMessage(content=prompt)]},
+        config={"callbacks": [ToolLoggingHandler(state["agent_id"])]},
+    )
 
     final_text = result["messages"][-1].content
     suggested_decision, rationale = _parse_research_output(final_text)

@@ -2,7 +2,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.prebuilt import create_react_agent
 
 from decisionr.llm_factory import make_llm
-from decisionr.log import logger
+from decisionr.log import logger, ToolLoggingHandler
 from decisionr.state import VoteWorkerState, VoteOutput
 from decisionr.tools import build_search_tool
 
@@ -32,12 +32,10 @@ def vote_node(state: VoteWorkerState) -> dict:
         f"REASON: <one to three sentences explaining your vote>"
     )
 
-    result = agent.invoke({
-        "messages": [
-            SystemMessage(content=VOTE_SYSTEM_PROMPT),
-            HumanMessage(content=prompt),
-        ]
-    })
+    result = agent.invoke(
+        {"messages": [SystemMessage(content=VOTE_SYSTEM_PROMPT), HumanMessage(content=prompt)]},
+        config={"callbacks": [ToolLoggingHandler(state["agent_id"])]},
+    )
 
     final_text = result["messages"][-1].content
     vote, reason = _parse_vote(final_text)
