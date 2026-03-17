@@ -90,6 +90,8 @@ Ollama defaults to `http://localhost:11434/v1`. Override via env if needed:
 OLLAMA_BASE_URL=http://192.168.1.10:11434/v1 python -m decisionr.main
 ```
 
+When more than one agent uses an `ollama/` model, agents automatically run **sequentially** to avoid GPU contention. A single Ollama model among cloud models still runs in parallel.
+
 ## Requirements
 
 - [Requesty](https://requesty.ai) API key — routes all non-Ollama LLM calls
